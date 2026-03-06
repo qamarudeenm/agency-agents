@@ -62,3 +62,5 @@ scratch/
 notes/
 TODO.md
 NOTES.md
+qwen-agents/
+explainer_doc/node_modules
