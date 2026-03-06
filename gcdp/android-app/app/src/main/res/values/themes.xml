@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme -->
+    <style name="Theme.GCDP" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+        <item name="colorPrimary">#0284c7</item>
+        <item name="colorPrimaryVariant">#0c4a6e</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorSecondary">#16a34a</item>
+        <item name="colorSecondaryVariant">#15803d</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="android:statusBarColor">@color/primary_700</item>
+    </style>
+
+    <!-- Splash Screen Theme -->
+    <style name="Theme.GCDP.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#0c4a6e</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.GCDP</item>
+    </style>
+
+    <color name="primary_700">#0c4a6e</color>
+    <color name="primary_500">#0284c7</color>
+    <color name="accent_500">#16a34a</color>
+</resources>

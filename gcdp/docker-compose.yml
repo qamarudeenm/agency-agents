@@ -1,0 +1,89 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: gcdp-db
+    environment:
+      POSTGRES_DB: gcdp
+      POSTGRES_USER: gcdp_user
+      POSTGRES_PASSWORD: gcdp_secret_2024
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/src/config/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    networks:
+      - gcdp-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gcdp_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: gcdp-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - gcdp-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # Backend API
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: gcdp-api
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://gcdp_user:gcdp_secret_2024@postgres:5432/gcdp
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: gcdp_jwt_super_secret_key_change_in_production_2024
+      PORT: 3000
+      API_URL: http://localhost:3000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - gcdp-network
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+
+  # Frontend PWA
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: gcdp-frontend
+    environment:
+      VITE_API_URL: http://localhost:3000/api/v1
+      VITE_APP_NAME: GCDP
+    depends_on:
+      - api
+    networks:
+      - gcdp-network
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  gcdp-network:
+    driver: bridge
